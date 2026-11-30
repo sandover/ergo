@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and journal files require no migration.
 - Full backlog reads decode each transaction header once, reducing first-use
   latency without changing JSONL records or recovery behavior.
+- Compacted backlog reads decode each snapshot record once while keeping
+  record-order validation and the existing snapshot format.
 
 ## [6.0.7] - 2026-11-18
 

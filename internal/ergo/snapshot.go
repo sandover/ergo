@@ -187,7 +187,7 @@ func (decoder *snapshotBlockDecoder) consume(line int, raw []byte) error {
 	switch {
 	case index < decoder.manifest.Tasks:
 		var record snapshotTaskRecord
-		if err := decodeSnapshotRecord(decoder.path, line, raw, snapshotTaskRecordType, &record); err != nil {
+		if err := decodeSnapshotRecord(decoder.path, line, raw, snapshotTaskRecordType, &record, &record.Type); err != nil {
 			return err
 		}
 		if decoder.graph.Tasks[record.ID] != nil || record.ID == "" {
@@ -234,7 +234,7 @@ func (decoder *snapshotBlockDecoder) consume(line int, raw []byte) error {
 		}
 	case index < decoder.manifest.Tasks+decoder.manifest.Results:
 		var record snapshotResultRecord
-		if err := decodeSnapshotRecord(decoder.path, line, raw, snapshotResultRecordType, &record); err != nil {
+		if err := decodeSnapshotRecord(decoder.path, line, raw, snapshotResultRecordType, &record, &record.Type); err != nil {
 			return err
 		}
 		task := decoder.graph.Tasks[record.TaskID]
@@ -258,7 +258,7 @@ func (decoder *snapshotBlockDecoder) consume(line int, raw []byte) error {
 		})
 	case index < decoder.manifest.Tasks+decoder.manifest.Results+decoder.manifest.Messages:
 		var record snapshotMessageRecord
-		if err := decodeSnapshotRecord(decoder.path, line, raw, snapshotMessageRecordType, &record); err != nil {
+		if err := decodeSnapshotRecord(decoder.path, line, raw, snapshotMessageRecordType, &record, &record.Type); err != nil {
 			return err
 		}
 		task := decoder.graph.Tasks[record.TaskID]
@@ -279,7 +279,7 @@ func (decoder *snapshotBlockDecoder) consume(line int, raw []byte) error {
 		task.Messages = append(task.Messages, Message{Kind: record.Kind, Text: record.Text, CreatedAt: createdAt})
 	default:
 		var record snapshotDependencyRecord
-		if err := decodeSnapshotRecord(decoder.path, line, raw, snapshotDependencyRecordType, &record); err != nil {
+		if err := decodeSnapshotRecord(decoder.path, line, raw, snapshotDependencyRecordType, &record, &record.Type); err != nil {
 			return err
 		}
 		if decoder.graph.Deps[record.FromID] == nil {
@@ -302,18 +302,12 @@ func (decoder *snapshotBlockDecoder) consume(line int, raw []byte) error {
 
 var zeroTime time.Time
 
-func decodeSnapshotRecord(path string, line int, raw []byte, want string, destination any) error {
-	var header struct {
-		Type string `json:"type"`
-	}
-	if err := json.Unmarshal(raw, &header); err != nil {
-		return fmt.Errorf("%s:%d: invalid snapshot record: %w", path, line, err)
-	}
-	if header.Type != want {
-		return fmt.Errorf("%s:%d: snapshot record order: got %q, want %q", path, line, header.Type, want)
-	}
+func decodeSnapshotRecord(path string, line int, raw []byte, want string, destination any, kind *string) error {
 	if err := json.Unmarshal(raw, destination); err != nil {
 		return fmt.Errorf("%s:%d: invalid %s record: %w", path, line, want, err)
+	}
+	if *kind != want {
+		return fmt.Errorf("%s:%d: snapshot record order: got %q, want %q", path, line, *kind, want)
 	}
 	return nil
 }
