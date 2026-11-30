@@ -55,7 +55,7 @@ func netListenUnix(path string) (*os.File, error) {
 		return nil, err
 	}
 	if err := syscall.Bind(fd, &syscall.SockaddrUnix{Name: path}); err != nil {
-		syscall.Close(fd)
+		_ = syscall.Close(fd)
 		return nil, err
 	}
 	return os.NewFile(uintptr(fd), path), nil

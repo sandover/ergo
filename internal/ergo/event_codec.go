@@ -5,6 +5,7 @@ package ergo
 
 import (
 	"encoding/json"
+	jsonv2 "encoding/json/v2"
 	"fmt"
 )
 
@@ -148,7 +149,7 @@ var legacyEventDecoders = map[string]eventDecoder{
 
 func decodeEventPayload[T any](event Event, context string) (any, error) {
 	var payload T
-	if err := json.Unmarshal(event.Data, &payload); err != nil {
+	if err := jsonv2.Unmarshal(event.Data, &payload); err != nil {
 		return nil, replayDecodeError(context, event.Type, "", err)
 	}
 	return payload, nil

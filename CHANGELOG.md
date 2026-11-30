@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Building Ergo from source now requires Go 1.27. Event payload replay uses
+  Go JSON v2; Ergo-written backlogs and released compatibility fixtures remain
+  readable. The backlog and journal formats do not change. macOS binaries
+  now require macOS 13 Ventura or later.
 - Warm reads use a smaller binary replay cache, reducing CLI time and peak memory
   on large backlogs. Ergo rebuilds the disposable cache automatically; backlog
   and journal files require no migration.

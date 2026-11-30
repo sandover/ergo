@@ -1,0 +1,9 @@
+version: "2"
+linters:
+  settings:
+    staticcheck:
+      # Keep the gosimple and staticcheck checks that ran under v1.
+      checks: ["S1*", "SA*"]
+  exclusions:
+    presets:
+      - std-error-handling

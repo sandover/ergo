@@ -1,6 +1,6 @@
 module github.com/sandover/ergo/v6
 
-go 1.24.0
+go 1.27.0
 
 require (
 	github.com/mattn/go-runewidth v0.0.16

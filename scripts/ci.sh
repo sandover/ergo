@@ -6,7 +6,7 @@ export GOCACHE="${GOCACHE:-"${ROOT}/.gocache/go-build"}"
 export GOMODCACHE="${GOMODCACHE:-"${ROOT}/.gocache/go-mod"}"
 mkdir -p "${GOCACHE}" "${GOMODCACHE}"
 
-GOLANGCI_LINT_VERSION="${GOLANGCI_LINT_VERSION:-v1.64.8}"
+GOLANGCI_LINT_VERSION="${GOLANGCI_LINT_VERSION:-v2.15.0}"
 
 printf '%s\n' "[ci] go mod tidy"
 go mod tidy

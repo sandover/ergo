@@ -38,7 +38,7 @@ Or download the Windows ZIP for your architecture from the
 extract `ergo.exe`, and add its directory to your user `PATH`. Open a new
 terminal after changing `PATH`.
 
-macOS, Linux, or Windows with Go 1.24 or later:
+macOS, Linux, or Windows with Go 1.27 or later:
 
 ```sh
 go install github.com/sandover/ergo/v6/cmd/ergo@latest
@@ -46,6 +46,7 @@ go install github.com/sandover/ergo/v6/cmd/ergo@latest
 
 Prebuilt archives for macOS, Linux, and Windows are also available from the
 [latest GitHub release](https://github.com/sandover/ergo/releases/latest).
+The macOS binary requires macOS 13 Ventura or later.
 
 ## Try it
 

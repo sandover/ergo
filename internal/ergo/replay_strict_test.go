@@ -186,6 +186,18 @@ func TestReplayToleratesAdditivePayloadFields(t *testing.T) {
 	}
 }
 
+func TestReplayRejectsDuplicatePayloadFields(t *testing.T) {
+	now := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
+	event := Event{
+		Type: eventNewTask,
+		TS:   formatTime(now),
+		Data: []byte(`{"id":"TASK","id":"OTHER","uuid":"uuid-task","state":"todo","title":"Task","created_at":"2026-01-02T03:04:05Z"}`),
+	}
+	if _, err := replayEvents([]Event{event}); err == nil {
+		t.Fatal("duplicate payload field unexpectedly replayed")
+	}
+}
+
 func TestLegacyReleasedFixturesPassStrictReplay(t *testing.T) {
 	for _, fixture := range releasedFixtures {
 		t.Run(fixture.name, func(t *testing.T) {

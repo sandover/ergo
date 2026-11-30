@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-GOLANGCI_LINT_VERSION="${GOLANGCI_LINT_VERSION:-v1.64.8}"
+GOLANGCI_LINT_VERSION="${GOLANGCI_LINT_VERSION:-v2.15.0}"
 TOOLS_DIR="${ROOT}/.gocache/tools"
 TOOLS_BIN="${TOOLS_DIR}/bin"
 TOOLS_MOD="${TOOLS_DIR}/mod"
@@ -22,7 +22,7 @@ fi
 if [[ ! -x "${BIN}" ]] || [[ ! -f "${STAMP}" ]] || [[ "$(cat "${STAMP}")" != "${GOLANGCI_LINT_VERSION}" ]]; then
   printf '%s\n' "[lint] installing golangci-lint ${GOLANGCI_LINT_VERSION} (cached in .gocache/)"
   GOMODCACHE="${TOOLS_MOD}" GOBIN="${TOOLS_BIN}" \
-    go install "github.com/golangci/golangci-lint/cmd/golangci-lint@${GOLANGCI_LINT_VERSION}"
+    go install "github.com/golangci/golangci-lint/v2/cmd/golangci-lint@${GOLANGCI_LINT_VERSION}"
   printf '%s' "${GOLANGCI_LINT_VERSION}" > "${STAMP}"
 fi
 
