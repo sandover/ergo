@@ -94,7 +94,7 @@ and the interrupted-tail rule repairs only an incomplete final JSON record.
 
 ## Disposable replay cache
 
-Large repositories may contain `.ergo/cache.json`. It is a local performance
+Large repositories may contain `.ergo/cache.bin`. It is a local performance
 artifact, never an authoritative log or selectable backlog. The cache stores a
 versioned, integrity-checked copy of raw reducer state at one newline-terminated
 backlog byte offset. It excludes derived indexes and journal hydration.
@@ -125,7 +125,7 @@ Cache work is best-effort and cannot change command output, exit status, backlog
 durability, or journal failure behavior. Internal thresholds create at 4 MiB
 and refresh after a 1 MiB or 256-record tail.
 
-Before publication, Ergo best-effort appends `/cache.json` and `/cache.tmp-*`
+Before publication, Ergo best-effort appends `/cache.bin` and `/cache.tmp-*`
 to `.ergo/.gitignore` while preserving unrelated content. It never invokes Git
 or changes the index. A successful compact removes the old cache.
 

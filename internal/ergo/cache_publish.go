@@ -17,7 +17,7 @@ const (
 	cacheRefreshBytes   = 1 * 1024 * 1024
 	cacheRefreshRecords = 256
 	cacheIgnoreComment  = "# Ergo performance cache"
-	cacheIgnoreFileRule = "/cache.json"
+	cacheIgnoreFileRule = "/cache.bin"
 	cacheIgnoreTempRule = "/cache.tmp-*"
 )
 

@@ -310,7 +310,7 @@ Exactly one supported backlog file may exist. Repository opening does not
 rename or rewrite the selected file.
 
 For a sufficiently large backlog, commands may maintain an ignored local
-`.ergo/cache.json` file. It is a disposable performance artifact, not part of
+`.ergo/cache.bin` file. It is a disposable performance artifact, not part of
 the backlog or journal contract. Cache presence, absence, invalidation, or write
 failure does not change command output or exit status while the represented
 prefix remains unchanged. The cache uses cheap file checks: same-file edits,

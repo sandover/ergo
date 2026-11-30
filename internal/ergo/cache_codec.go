@@ -8,8 +8,7 @@ package ergo
 import (
 	"bytes"
 	"crypto/sha256"
-	"encoding/hex"
-	"encoding/json"
+	"encoding/gob"
 	"errors"
 	"fmt"
 	"io"
@@ -17,14 +16,10 @@ import (
 )
 
 const (
-	cacheFileName = "cache.json"
-	cacheVersion  = 3
+	cacheFileName = "cache.bin"
+	cacheMagic    = "ERGOCACHE\n"
+	cacheVersion  = 4
 )
-
-type cacheEnvelope struct {
-	Checkpoint json.RawMessage `json:"checkpoint"`
-	SHA256     string          `json:"sha256"`
-}
 
 type cacheDocument struct {
 	Version      int               `json:"version"`
@@ -129,16 +124,20 @@ func marshalCache(graph *Graph, source backlogSource) ([]byte, error) {
 	}
 	document.LegacyEpics = sortedValueMapKeys(graph.legacyEmptyEpics)
 
-	payload, err := json.Marshal(document)
-	if err != nil {
+	return encodeCacheDocument(document)
+}
+
+func encodeCacheDocument(document cacheDocument) ([]byte, error) {
+	var payload bytes.Buffer
+	if err := gob.NewEncoder(&payload).Encode(document); err != nil {
 		return nil, err
 	}
-	sum := sha256.Sum256(payload)
-	encoded, err := json.Marshal(cacheEnvelope{Checkpoint: payload, SHA256: hex.EncodeToString(sum[:])})
-	if err != nil {
-		return nil, err
-	}
-	return append(encoded, '\n'), nil
+	sum := sha256.Sum256(payload.Bytes())
+	encoded := make([]byte, 0, len(cacheMagic)+len(sum)+payload.Len())
+	encoded = append(encoded, cacheMagic...)
+	encoded = append(encoded, sum[:]...)
+	encoded = append(encoded, payload.Bytes()...)
+	return encoded, nil
 }
 
 func decodeCache(reader io.Reader) (cacheCheckpoint, error) {
@@ -146,26 +145,23 @@ func decodeCache(reader io.Reader) (cacheCheckpoint, error) {
 	if err != nil {
 		return cacheCheckpoint{}, err
 	}
-	if len(data) == 0 {
-		return cacheCheckpoint{}, errors.New("empty cache")
+	if len(data) <= len(cacheMagic)+sha256.Size || !bytes.HasPrefix(data, []byte(cacheMagic)) {
+		return cacheCheckpoint{}, errors.New("invalid cache header")
 	}
-	if data[len(data)-1] != '\n' {
-		return cacheCheckpoint{}, errors.New("cache is not newline terminated")
-	}
-	var envelope cacheEnvelope
-	if err := decodeStrictJSON(data, &envelope); err != nil {
-		return cacheCheckpoint{}, fmt.Errorf("invalid cache envelope: %w", err)
-	}
-	if len(envelope.Checkpoint) == 0 || envelope.SHA256 == "" {
-		return cacheCheckpoint{}, errors.New("incomplete cache envelope")
-	}
-	sum := sha256.Sum256(envelope.Checkpoint)
-	if hex.EncodeToString(sum[:]) != envelope.SHA256 {
+	expected := data[len(cacheMagic) : len(cacheMagic)+sha256.Size]
+	payload := data[len(cacheMagic)+sha256.Size:]
+	sum := sha256.Sum256(payload)
+	if !bytes.Equal(sum[:], expected) {
 		return cacheCheckpoint{}, errors.New("cache integrity mismatch")
 	}
 	var document cacheDocument
-	if err := decodeStrictJSON(envelope.Checkpoint, &document); err != nil {
+	decoder := gob.NewDecoder(bytes.NewReader(payload))
+	if err := decoder.Decode(&document); err != nil {
 		return cacheCheckpoint{}, fmt.Errorf("invalid cache checkpoint: %w", err)
+	}
+	var extra cacheDocument
+	if err := decoder.Decode(&extra); !errors.Is(err, io.EOF) {
+		return cacheCheckpoint{}, errors.New("cache contains trailing data")
 	}
 	if document.Version != cacheVersion {
 		return cacheCheckpoint{}, fmt.Errorf("unsupported cache version %d", document.Version)
@@ -243,18 +239,6 @@ func decodeCache(reader io.Reader) (cacheCheckpoint, error) {
 	source := backlogSource{Name: document.Source.Name, Identity: document.Source.Identity,
 		Bytes: document.Source.Bytes, Lines: document.Source.Lines, Records: document.Source.Records, ModifiedNS: document.Source.ModifiedNS}
 	return cacheCheckpoint{graph: graph, source: source}, nil
-}
-
-func decodeStrictJSON(raw []byte, destination any) error {
-	decoder := json.NewDecoder(bytes.NewReader(raw))
-	decoder.DisallowUnknownFields()
-	if err := decoder.Decode(destination); err != nil {
-		return err
-	}
-	if err := decoder.Decode(&struct{}{}); !errors.Is(err, io.EOF) {
-		return errors.New("cache contains trailing data")
-	}
-	return nil
 }
 
 func cacheTime(value time.Time) int64 {

@@ -1,6 +1,6 @@
 # Automatic backlog cache
 
-Ergo automatically maintains `.ergo/cache.json` to avoid replaying the complete backlog history on every command. The cache is a disposable performance aid. `.ergo/backlog.jsonl` remains the only authority for task and dependency state.
+Ergo automatically maintains `.ergo/cache.bin` to avoid replaying the complete backlog history on every command. The cache is a disposable performance aid. `.ergo/backlog.jsonl` remains the only authority for task and dependency state.
 
 The feature has no command, flag, setting, status output, or maintenance workflow. Deleting the cache is safe. A missing, stale, unreadable, or corrupt cache causes one normal full replay and a best-effort rebuild.
 
@@ -22,7 +22,7 @@ Ergo's repository lock coordinates Ergo processes. It does not make an editor or
 
 ## Stored state
 
-`cache.json` contains one versioned checkpoint inside a small checksum envelope. The checkpoint directly represents the raw reducer state and source position. Its SHA-256 checksum detects damage even when the file remains valid JSON.
+`cache.bin` contains a versioned binary checkpoint and a SHA-256 checksum. The checkpoint directly represents the raw reducer state and source position. The checksum detects damaged or partial files.
 
 The checkpoint records:
 
@@ -70,7 +70,7 @@ Ergo creates a cache after a complete, newline-terminated backlog reaches 4 MiB.
 
 A writer publishes the successfully loaded input checkpoint after its authoritative work succeeds. Its newly appended transaction may remain in the tail until a later refresh. Cache publication is skipped after an authoritative write or journal failure.
 
-Publication writes a complete cache to a uniquely created `cache.tmp-*` file with mode `0600`, closes it, and atomically replaces `cache.json`. Disposable cache files and their directory are not synced. The backlog and journal keep their existing durability rules. Concurrent readers may encode equivalent candidates; either complete atomic replacement is valid.
+Publication writes a complete cache to a uniquely created `cache.tmp-*` file with mode `0600`, closes it, and atomically replaces `cache.bin`. Disposable cache files and their directory are not synced. The backlog and journal keep their existing durability rules. Concurrent readers may encode equivalent candidates; either complete atomic replacement is valid.
 
 Every cache operation is best-effort. Permission, encoding, write, close, or replacement failure does not change command output or exit status. `ergo compact` keeps its explicit behavior and removes the old cache after successfully replacing the backlog.
 
@@ -80,19 +80,19 @@ Before automatic cache publication, Ergo adds these rules to `.ergo/.gitignore`:
 
 ```gitignore
 # Ergo performance cache
-/cache.json
+/cache.bin
 /cache.tmp-*
 ```
 
 Existing unrelated rules and bytes are preserved. Ergo does not invoke Git, alter the index, or untrack a file that was already added explicitly. Ignore maintenance is best-effort and cannot block backlog work.
 
-Older Ergo binaries ignore the cache and continue appending to the same authoritative backlog. A newer binary accepts those supported tail records. Alternating cache versions may rebuild the disposable file but cannot change task state.
+Older Ergo binaries ignore the cache and continue appending to the same authoritative backlog. A newer binary accepts those supported tail records. Older binaries may keep their separate `cache.json` file. Each version can rebuild its own disposable cache without changing task state.
 
 The backlog, journal, transaction, snapshot, and command-output formats do not change. The cache is never considered by backlog-file selection.
 
 ## Verified performance
 
-On the Apple M3 reference fixture with 1,500 tasks and 30,380 backlog transactions:
+Before the binary cache change, on the Apple M3 reference fixture with 1,500 tasks and 30,380 backlog transactions:
 
 - the first automatic cache creation takes about 946 ms, similar to the former full replay;
 - warm internal graph loads take about 40 ms;
@@ -103,3 +103,5 @@ On the Apple M3 reference fixture with 1,500 tasks and 30,380 backlog transactio
 With one current task and 30,000, 100,000, or 300,000 historical transactions, warm loads remain at or below 0.127 ms. Warm work now scales with current graph size and the uncached tail, not represented history. See [large-backlog-performance.md](large-backlog-performance.md) for commands, raw measurements, and limits.
 
 Focused tests cover cache integrity, raw-state fidelity, released backlog compatibility, normal append, replacement, truncation, invalid tails, interrupted-write repair, concurrent publication, compaction, ignore preservation, and unchanged CLI output. Windows builds are compile-checked. Windows runtime performance and cold-disk behavior remain unmeasured.
+
+On an Apple M5 Pro with the same 1,500-task fixture, the binary cache cut warm `list --ready` from 17.9 to 8.6 ms median and peak process memory from 27.9 to 18.9 MiB. The full CLI scorecard lives in `.scratch/perf/latest.json` after `task perf`.

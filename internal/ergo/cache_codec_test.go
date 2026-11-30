@@ -7,8 +7,7 @@ package ergo
 import (
 	"bytes"
 	"crypto/sha256"
-	"encoding/hex"
-	"encoding/json"
+	"encoding/gob"
 	"strings"
 	"testing"
 	"time"
@@ -76,20 +75,16 @@ func TestCacheCodecRejectsInvalidFiles(t *testing.T) {
 	}
 	tests := map[string][]byte{
 		"empty":           nil,
-		"missing payload": []byte("{}\n"),
-		"missing newline": bytes.TrimSuffix(data, []byte("\n")),
-		"bad checksum":    bytes.Replace(data, []byte(`"title":"Task"`), []byte(`"title":"Changed"`), 1),
-		"old version": rewriteCache(t, data, func(document *cacheDocument) {
-			document.Version = cacheVersion - 1
-		}),
-		"unknown field": resignCache(t, data, []byte(`"source":{`), []byte(`"surprise":true,"source":{`)),
-		"unknown parent": rewriteCache(t, data, func(document *cacheDocument) {
-			document.Tasks[0].EpicID = "MISSING"
-		}),
+		"missing payload": []byte(cacheMagic),
+		"truncated":       data[:len(data)-1],
+		"bad checksum":    append(append([]byte(nil), data[:len(data)-1]...), data[len(data)-1]^1),
+		"bad header":      append([]byte("NOTACACHE"), data[len(cacheMagic):]...),
+		"old version":     rewriteCache(t, data, func(document *cacheDocument) { document.Version = cacheVersion - 1 }),
+		"unknown parent":  rewriteCache(t, data, func(document *cacheDocument) { document.Tasks[0].EpicID = "MISSING" }),
 		"dangling dependency": rewriteCache(t, data, func(document *cacheDocument) {
 			document.Dependencies = []cacheDependency{{FromID: "TASK01", ToID: "MISSING"}}
 		}),
-		"suffix": append(append([]byte(nil), data...), []byte("{}\n")...),
+		"suffix": append(append([]byte(nil), data...), []byte("garbage")...),
 	}
 	for name, candidate := range tests {
 		t.Run(name, func(t *testing.T) {
@@ -102,43 +97,17 @@ func TestCacheCodecRejectsInvalidFiles(t *testing.T) {
 
 func rewriteCache(t *testing.T, data []byte, mutate func(*cacheDocument)) []byte {
 	t.Helper()
-	var envelope cacheEnvelope
-	if err := json.Unmarshal(data, &envelope); err != nil {
-		t.Fatal(err)
-	}
 	var document cacheDocument
-	if err := json.Unmarshal(envelope.Checkpoint, &document); err != nil {
+	payload := data[len(cacheMagic)+sha256.Size:]
+	if err := gob.NewDecoder(bytes.NewReader(payload)).Decode(&document); err != nil {
 		t.Fatal(err)
 	}
 	mutate(&document)
-	payload, err := json.Marshal(document)
+	encoded, err := encodeCacheDocument(document)
 	if err != nil {
 		t.Fatal(err)
 	}
-	sum := sha256.Sum256(payload)
-	envelope.Checkpoint = payload
-	envelope.SHA256 = hex.EncodeToString(sum[:])
-	encoded, err := json.Marshal(envelope)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return append(encoded, '\n')
-}
-
-func resignCache(t *testing.T, data, old, replacement []byte) []byte {
-	t.Helper()
-	var envelope cacheEnvelope
-	if err := json.Unmarshal(data, &envelope); err != nil {
-		t.Fatal(err)
-	}
-	envelope.Checkpoint = bytes.Replace(envelope.Checkpoint, old, replacement, 1)
-	sum := sha256.Sum256(envelope.Checkpoint)
-	envelope.SHA256 = hex.EncodeToString(sum[:])
-	encoded, err := json.Marshal(envelope)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return append(encoded, '\n')
+	return encoded
 }
 
 func TestRawReplayDefersLegacyTitleMigrationUntilTailApplied(t *testing.T) {

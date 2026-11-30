@@ -123,7 +123,7 @@ func TestCacheIgnoreRulesPreserveExistingContent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := "/journal.jsonl\n# Ergo performance cache\n/cache.json\n/cache.tmp-*\n"
+	want := "/journal.jsonl\n# Ergo performance cache\n/cache.bin\n/cache.tmp-*\n"
 	if string(data) != want {
 		t.Fatalf("ignore contents = %q, want %q", data, want)
 	}
