@@ -11,7 +11,7 @@ in `ergo --help`, `ergo quickstart`, and `docs/spec.md`.
   overview, examples, and links still describe the current CLI and point readers
   to the authoritative quickstart. Keep this as a release check, not an
   automated README contract test.
-- Draft deliberate release notes before tagging. Lead with what changed and why,
+- Write the release notes in the versioned changelog section before tagging. Lead with what changed and why,
   then include useful examples, behavioral boundaries, compatibility, and the
   upgrade path. A generated commit list is never acceptable as final notes.
 - Confirm help, quickstart, spec, architecture, and shipped skill agree.
@@ -71,8 +71,8 @@ introducing a separate version file.
 2. Get explicit approval to publish the tag.
 3. Create and push the immutable version tag.
 4. Watch the tag-specific release workflow to completion.
-5. Replace generated notes with the drafted release notes and inspect the
-   rendered release page.
+5. Check that the release page renders the versioned changelog section as its
+   release notes.
 6. Verify the GitHub Release is final and contains checksums plus every configured archive.
 
 Never move or replace a published version tag. Correct a failed release with a

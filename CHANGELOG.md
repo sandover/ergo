@@ -7,19 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.1.0] - 2026-11-30
+
+**macOS now requires Ventura (13) or later.** Monterey users can stay on
+6.0.7. Building from source requires Go 1.27.
+
 ### Changed
 
-- Building Ergo from source now requires Go 1.27. Event payload replay uses
-  Go JSON v2; Ergo-written backlogs and released compatibility fixtures remain
-  readable. The backlog and journal formats do not change. macOS binaries
-  now require macOS 13 Ventura or later.
-- Warm reads use a smaller binary replay cache, reducing CLI time and peak memory
-  on large backlogs. Ergo rebuilds the disposable cache automatically; backlog
-  and journal files require no migration.
-- Full backlog reads decode each transaction header once, reducing first-use
-  latency without changing JSONL records or recovery behavior.
-- Compacted backlog reads decode each snapshot record once while keeping
-  record-order validation and the existing snapshot format.
+- Large backlogs open faster and use less memory with a new local replay cache.
+  On our 1,500-task fixture, warm ready lists took about half as long and used
+  about a third less peak memory.
+- First reads and reads of compacted backlogs do less JSON parsing. Ergo uses
+  Go JSON v2 to decode event payloads.
+- Ergo rebuilds the local cache automatically. Existing Ergo backlogs and
+  journals need no conversion.
 
 ## [6.0.7] - 2026-11-18
 
@@ -870,7 +871,8 @@ read that log.
 - State machine with enforced transitions
 - Epic-to-epic dependencies
 
-[Unreleased]: https://github.com/sandover/ergo/compare/v6.0.7...HEAD
+[Unreleased]: https://github.com/sandover/ergo/compare/v6.1.0...HEAD
+[6.1.0]: https://github.com/sandover/ergo/compare/v6.0.7...v6.1.0
 [6.0.7]: https://github.com/sandover/ergo/compare/v6.0.6...v6.0.7
 [6.0.4]: https://github.com/sandover/ergo/compare/v6.0.3...v6.0.4
 [6.0.3]: https://github.com/sandover/ergo/compare/v6.0.2...v6.0.3
