@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Warm reads use a smaller binary replay cache, reducing CLI time and peak memory
   on large backlogs. Ergo rebuilds the disposable cache automatically; backlog
   and journal files require no migration.
+- Full backlog reads decode each transaction header once, reducing first-use
+  latency without changing JSONL records or recovery behavior.
 
 ## [6.0.7] - 2026-11-18
 

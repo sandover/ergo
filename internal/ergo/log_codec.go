@@ -24,14 +24,8 @@ type transactionRecord struct {
 	Events  []Event `json:"events"`
 }
 
-func decodeEventLogRecord(path string, line int, raw []byte) ([]Event, error) {
-	var header struct {
-		Type string `json:"type"`
-	}
-	if err := json.Unmarshal(raw, &header); err != nil {
-		return nil, formatEventsParseError(path, line, raw, err)
-	}
-	if header.Type != transactionRecordType {
+func decodeEventLogRecord(path string, line int, raw []byte, kind string) ([]Event, error) {
+	if kind != transactionRecordType {
 		var event Event
 		if err := json.Unmarshal(raw, &event); err != nil {
 			return nil, formatEventsParseError(path, line, raw, err)

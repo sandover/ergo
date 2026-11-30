@@ -225,7 +225,7 @@ func scanEventLog(reader io.Reader, path string, prefix backlogSource, endsWithN
 		if snapshotKind(header.Type) {
 			return fmt.Errorf("%s:%d: snapshot data record outside a snapshot block: %q", path, lineNo, header.Type)
 		}
-		events, err := decodeEventLogRecord(path, lineNo, trimmed)
+		events, err := decodeEventLogRecord(path, lineNo, trimmed, header.Type)
 		if err != nil {
 			return err
 		}
