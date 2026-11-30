@@ -94,6 +94,19 @@ tasks:
       - printf '%s\n' "[bench] go test -bench=. -benchmem ./..."
       - go test -bench=. -benchmem ./...
 
+  perf:
+    desc: Measure fresh-process CLI time, CPU, and peak memory on a large backlog
+    silent: true
+    cmds:
+      - task: build
+      - go run ./scripts/perf --binary ./bin/ergo --output .scratch/perf/latest.json
+
+  perf-scale:
+    desc: Measure warm reads as current tasks and retained history grow
+    silent: true
+    cmds:
+      - go test ./internal/ergo -run '^$' -bench 'BenchmarkLargeBacklogCacheWarm|BenchmarkFixedStateHistoryCacheWarm' -benchmem -benchtime=5x -count=1
+
   fmt:
     desc: Gofmt all Go package directories in this repo
     silent: true
