@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<!-- Source for social-preview.png, the 1280x640 image GitHub shows when someone shares the repo link.
+     Render: "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --hide-scrollbars \
+       --window-size=1280,640 --screenshot=docs/img/social-preview.png docs/img/social-preview.html
+     Then upload it under Settings > General > Social preview. -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Plex; src: local("IBM Plex Mono"), local("IBMPlexMono-Regular"); }
+  @font-face { font-family: Plex; font-weight: 600; src: local("IBM Plex Mono SemiBold"), local("IBMPlexMono-SemiBold"); }
+  html, body { margin: 0; width: 1280px; height: 640px; overflow: hidden; }
+  body {
+    background: #0f2a33;
+    color: #d7e2e4;
+    font-family: Plex, ui-monospace, Menlo, monospace;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 0 104px; box-sizing: border-box;
+  }
+  h1 { font-size: 120px; font-weight: 600; margin: 0; letter-spacing: -2px; color: #fff; }
+  p { font-family: -apple-system, "SF Pro Display", Helvetica, sans-serif; font-size: 44px; line-height: 1.25; margin: 12px 0 60px; color: #c4d3d6; }
+  pre { font-size: 27px; line-height: 1.55; margin: 0; color: #8ea3a8; }
+  .cmd { color: #d7e2e4; }
+  .ready { color: #e3a535; }
+</style>
+</head>
+<body>
+  <h1>ergo</h1>
+  <p>A shared backlog for you and your coding agents.</p>
+<pre><span class="cmd">$ ergo done EGWRTE -m "Tokens hashed, expiry tested"</span>
+EGWRTE - Store reset tokens
+State: done
+<span class="ready">Ready: LYS6ZR - Send password reset email</span></pre>
+</body>
+</html>
