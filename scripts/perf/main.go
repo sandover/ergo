@@ -50,6 +50,7 @@ type report struct {
 
 func main() {
 	binaryFlag := flag.String("binary", "./bin/ergo", "binary to measure")
+	tasksFlag := flag.Int("tasks", 0, "tasks in the fixture (0 uses the default of 1500)")
 	samplesFlag := flag.Int("samples", 30, "warm command runs per operation")
 	outputFlag := flag.String("output", "", "optional JSON report path")
 	machineFlag := flag.String("machine", "", "machine label for comparing reports")
@@ -75,7 +76,7 @@ func main() {
 		fail("create fixture directory: %v", err)
 	}
 	defer os.RemoveAll(dir)
-	fixture, err := ergo.WriteLargeBacklogFixture(dir, ergo.LargeBacklogFixtureOptions{})
+	fixture, err := ergo.WriteLargeBacklogFixture(dir, ergo.LargeBacklogFixtureOptions{TaskCount: *tasksFlag})
 	if err != nil {
 		fail("create fixture: %v", err)
 	}
@@ -107,10 +108,12 @@ func main() {
 		parallel = append(parallel, runParallelReads(binary, dir, 4))
 	}
 	report.Results = append(report.Results, summarize("4 concurrent ready lists (batch)", parallel))
+	// Fixture leaves end with the todo group followed by the doing group.
+	claimID := fmt.Sprintf("T%05d", fixture.LeafCount-fixture.FinalDoing-fixture.FinalTodo+1)
 	claims := make([]sample, 0, *samplesFlag)
 	for i := 0; i < *samplesFlag; i++ {
-		run(binary, dir, "open", "T01174")
-		claims = append(claims, run(binary, dir, "claim", "T01174", "--agent", "benchmark@local"))
+		run(binary, dir, "open", claimID)
+		claims = append(claims, run(binary, dir, "claim", claimID, "--agent", "benchmark@local"))
 	}
 	report.Results = append(report.Results, summarize("claim", claims))
 	printReport(report)

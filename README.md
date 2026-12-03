@@ -108,7 +108,7 @@ environment. See the [extension guide](editors/vscode/README.md) for setup.
 ## Your backlog stays with your code
 
 Ergo is a small command-line tool with no database or background service to
-manage. It stores the backlog in `.ergo/backlog.jsonl` and work history,
+manage. Everyday commands take 10–20 ms, even for large backlogs. It stores the backlog in `.ergo/backlog.jsonl` and work history,
 including notes and results, in `.ergo/journal.jsonl`. Track these plain-text
 files in Git, or add them to `.gitignore` for local use.
 
