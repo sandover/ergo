@@ -30,6 +30,13 @@ capabilities, error hints, and exit status. The application layer owns use
 cases. The repository owns persistence and locking. Renderers turn outcomes
 into the public readable output contract.
 
+## Continuous integration
+
+For a push to `main`, GitHub checks the files changed by the whole push. If
+every change is to a prose guide on the CI workflow's allowlist, CI checks the
+diff for whitespace errors. Other pushes run the full Go and VS Code checks.
+To run the full suite on demand, choose **Run workflow** in the `ci` workflow.
+
 ## Repository discovery
 
 Ergo searches the selected directory and its ancestors for `.ergo/`. Without
